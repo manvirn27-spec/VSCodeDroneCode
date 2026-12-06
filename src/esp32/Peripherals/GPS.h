@@ -11,8 +11,8 @@ class GPS{
     GPS();
     bool update();
     
-    void begin();
-    void readCompass(int16_t &x, int16_t &y, int16_t &z);
+    int8_t begin();
+    int8_t readCompass(int16_t &x, int16_t &y, int16_t &z);
     float getHeading(int16_t x, int16_t y);
 
     bool locationUpdated();
