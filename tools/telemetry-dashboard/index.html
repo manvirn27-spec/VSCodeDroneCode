@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drone Telemetry</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" id="statusDot"></span>
+      <div>
+        <h1>Drone Telemetry</h1>
+        <div class="status-text" id="statusText">Disconnected</div>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="window-select">
+        Window
+        <select id="windowSelect">
+          <option value="10000">10 s</option>
+          <option value="30000" selected>30 s</option>
+          <option value="60000">60 s</option>
+          <option value="120000">2 min</option>
+        </select>
+      </label>
+      <button id="pauseButton" title="Freeze the charts (Space)">Pause</button>
+      <button id="clearButton" title="Clear charts and statistics">Clear</button>
+      <button id="recordButton" title="Record packets and download them as CSV">Record</button>
+      <button id="demoButton" title="Play generated telemetry">Demo</button>
+      <button id="connectButton" class="primary">Connect receiver</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    <span id="bannerText"></span>
+    <button id="bannerClose" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <main>
+    <section class="stats">
+      <div class="card stat" id="armedCard">
+        <div class="label">State</div>
+        <div class="value" id="armedValue">&mdash;</div>
+        <div class="sub">Uptime <span class="num" id="uptimeValue">&mdash;</span></div>
+      </div>
+      <div class="card stat">
+        <div class="label">Throttle</div>
+        <div class="value"><span class="num" id="throttleValue">&mdash;</span><small>µs</small></div>
+        <div class="bar"><div class="bar-mask" id="throttleMask"></div></div>
+      </div>
+      <div class="card stat">
+        <div class="label">Altitude</div>
+        <div class="value"><span class="num" id="altValue">&mdash;</span><small>m</small></div>
+        <div class="sub">Min <span class="num" id="altMin">&mdash;</span> &middot; Max <span class="num" id="altMax">&mdash;</span></div>
+      </div>
+      <div class="card stat">
+        <div class="label">Signal</div>
+        <div class="value signal">
+          <span><span class="num" id="rssiValue">&mdash;</span><small>dBm</small></span>
+          <span class="signal-bars" id="signalBars"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="sub">SNR <span class="num" id="snrValue">&mdash;</span> dB</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Link</div>
+        <div class="value"><span class="num" id="rateValue">&mdash;</span><small>Hz</small></div>
+        <div class="sub">Loss <span class="num" id="lossValue">&mdash;</span> &middot; Lost <span class="num" id="lostValue">&mdash;</span> &middot; CRC <span class="num" id="crcValue">0</span></div>
+        <div class="sub">Last packet <span class="num" id="ageValue">&mdash;</span></div>
+      </div>
+    </section>
+
+    <section class="panels">
+      <div class="card attitude">
+        <div class="card-head"><h2>Attitude</h2></div>
+        <canvas id="attitudeCanvas"></canvas>
+        <div class="attitude-readout">
+          <span>Roll <b class="num" id="rollValue">&mdash;</b></span>
+          <span>Pitch <b class="num" id="pitchValue">&mdash;</b></span>
+        </div>
+      </div>
+
+      <div class="card chart span-8" data-chart="angles">
+        <div class="card-head"><h2>Angles</h2><span class="unit">°</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+      <div class="card chart span-8" data-chart="altitude">
+        <div class="card-head"><h2>Altitude</h2><span class="unit">m</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+
+      <div class="card chart span-4" data-chart="rollRate">
+        <div class="card-head"><h2>Roll rate</h2><span class="unit">dps</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+      <div class="card chart span-4" data-chart="pitchRate">
+        <div class="card-head"><h2>Pitch rate</h2><span class="unit">dps</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+      <div class="card chart span-4" data-chart="yawRate">
+        <div class="card-head"><h2>Yaw rate</h2><span class="unit">dps</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+
+      <div class="card chart span-6" data-chart="pid">
+        <div class="card-head"><h2>PID outputs</h2><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+      <div class="card chart span-3" data-chart="rssi">
+        <div class="card-head"><h2>RSSI</h2><span class="unit">dBm</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+      <div class="card chart span-3" data-chart="snr">
+        <div class="card-head"><h2>SNR</h2><span class="unit">dB</span><div class="legend"></div></div>
+        <canvas></canvas>
+      </div>
+
+      <div class="card span-5 fields">
+        <div class="card-head"><h2>All fields</h2></div>
+        <table><tbody id="fieldsBody"></tbody></table>
+        <div class="raw-line" id="rawLine">No packets yet</div>
+      </div>
+      <div class="card span-7 events">
+        <div class="card-head"><h2>Events</h2></div>
+        <ul id="eventLog"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
