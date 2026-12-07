@@ -3,7 +3,7 @@
 #include "LoRaLink.h"
 
 //TODO: implement something similar to CUBIC TCP to determine max bandwith at any given time
-constexpr uint32_t SEND_INTERVAL_MS = 100;
+constexpr uint32_t SEND_INTERVAL_MS = 10;
 
 // The ESP32 sends one line per reading: the TELEMETRY_FIELDS values in order,
 // comma separated, newline terminated.
