@@ -35,11 +35,8 @@ void loop(){
   receiver.update();
 
   fc.executeRate(imu, receiver, leds);
+  fc.sendTelemetry(imu, receiver, baro);
 }
-
-
-
-
 
 
 

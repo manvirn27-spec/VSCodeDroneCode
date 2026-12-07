@@ -23,6 +23,7 @@ public:
 
   //void executeAngle();
   void executeRate(IMU &imu, Receiver &receiver, LED &leds);
+  void sendTelemetry(IMU &imu, Receiver &receiver, Barometer &baro);
 
   void executeHoldPosition();
   void executeAutonomous();
@@ -52,8 +53,7 @@ private:
   bool armedOnce = false;
 
   Servo motors[4];
-  IMU imu{0.501};
-  //GPS gps;
+  TelemComms telem;
 
   MotorMixer motorMixer;
   PID rollAnglePID{1.1, 0, 0};
