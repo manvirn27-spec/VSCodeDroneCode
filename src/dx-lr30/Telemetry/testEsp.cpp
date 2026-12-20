@@ -14,27 +14,28 @@ void setup() {
 
 void loop() {
   // Fake flight data so the signed fields carry changing, negative values.
-  TelemetryFields fields = {};
-  fields.uptimeMs = millis();
-  float t = fields.uptimeMs / 1000.0f;
-  fields.armed = (fields.uptimeMs / 10000) % 2;
+  TelemetryValues values;
+  uint32_t now = millis();
+  values.uptime = now / 1000.0;
+  float t = values.uptime;
+  values.armed = (now / 10000) % 2;
   // The pot stands in for the throttle stick.
-  fields.throttleUs = 1000 + analogReadMilliVolts(POT_PIN) * 1000 / 3300;
-  fields.rollCentideg = 1500 * sinf(t);
-  fields.pitchCentideg = 800 * cosf(t);
-  fields.rollRateDecidps = 1500 * cosf(t);
-  fields.pitchRateDecidps = -800 * sinf(t);
-  fields.yawRateDecidps = 3000 * sinf(t / 2);
-  fields.rollRateSetDecidps = 1600 * cosf(t);
-  fields.pitchRateSetDecidps = -900 * sinf(t);
-  fields.yawRateSetDecidps = 3200 * sinf(t / 2);
-  fields.rollPidOutput = (fields.rollRateSetDecidps - fields.rollRateDecidps) * 0.45f / 10;
-  fields.pitchPidOutput = (fields.pitchRateSetDecidps - fields.pitchRateDecidps) * 0.45f / 10;
-  fields.yawPidOutput = (fields.yawRateSetDecidps - fields.yawRateDecidps) * 3 / 10;
-  fields.altitudeCm = 1000 + 1500 * sinf(t / 4);
+  values.throttle = 1000 + analogReadMilliVolts(POT_PIN) * 1000 / 3300.0;
+  values.roll = 15 * sinf(t);
+  values.pitch = 8 * cosf(t);
+  values.rollRate = 150 * cosf(t);
+  values.pitchRate = -80 * sinf(t);
+  values.yawRate = 300 * sinf(t / 2);
+  values.rollSet = 160 * cosf(t);
+  values.pitchSet = -90 * sinf(t);
+  values.yawSet = 320 * sinf(t / 2);
+  values.rollOut = (values.rollSet - values.rollRate) * 0.45;
+  values.pitchOut = (values.pitchSet - values.pitchRate) * 0.45;
+  values.yawOut = (values.yawSet - values.yawRate) * 3;
+  values.alt = 10 + 15 * sinf(t / 4);
 
-  char line[TELEMETRY_LINE_MAX + 1];
-  if (formatTelemetryLine(line, sizeof(line), fields) > 0) {
+  char line[TELEMETRY_LINE_MAX];
+  if (formatTelemetryLine(line, sizeof(line), values) > 0) {
     Serial2.println(line);
     Serial.println(line);
   }

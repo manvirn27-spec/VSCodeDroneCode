@@ -25,11 +25,13 @@ constexpr uint16_t LORA_PREAMBLE_LENGTH = 8;
 constexpr float LORA_TCXO_VOLTAGE = 0.0;
 
 // Sent over the air as raw bytes, so both ends must agree on this exact layout.
-// The fields come from TELEMETRY_FIELDS; sequence is added by the sender so the
-// receiver can count lost packets.
+// The fields come from TELEMETRY_FIELDS. The sender adds the schema ID, first so
+// the receiver can read it whatever the packet length, and a sequence number so
+// the receiver can count lost packets.
 struct __attribute__((packed)) TelemetryPacket {
+    uint8_t schema;
     uint16_t sequence;
-#define X(type, name, divisor, decimals, label, unit) type name;
+#define X(name, type, scale, decimals, unit) type name;
     TELEMETRY_FIELDS(X)
 #undef X
 };
@@ -38,10 +40,14 @@ struct __attribute__((packed)) TelemetryPacket {
 inline void printTelemetry(Print& out, const TelemetryPacket& packet) {
     out.print("seq=");
     out.print(packet.sequence);
-#define X(type, name, divisor, decimals, label, unit)                \
-    out.print(" " label "=");                                        \
-    out.print(packet.name / static_cast<float>(divisor), decimals); \
-    out.print(unit);
+#define X(name, type, scale, decimals, unit)                           \
+    out.print(" " #name "=");                                          \
+    if (packet.name == telemetryMissing<type>()) {                     \
+        out.print("nan");                                              \
+    } else {                                                           \
+        out.print(packet.name / static_cast<float>(scale), decimals); \
+        out.print(unit);                                               \
+    }
     TELEMETRY_FIELDS(X)
 #undef X
 }

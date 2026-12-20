@@ -227,23 +227,23 @@ void FlightController::sendTelemetry(IMU &imu, Receiver &receiver, Barometer &ba
         return;
     }
 
-    TelemetryFields fields = {};
-    fields.uptimeMs = millis();
-    fields.armed = armed;
-    fields.throttleUs = toFixedPoint<uint16_t>(receiver.getThrottle(), 1);
-    fields.rollCentideg = toFixedPoint<int16_t>(imu.getRollAngle(), 100);
-    fields.pitchCentideg = toFixedPoint<int16_t>(imu.getPitchAngle(), 100);
-    fields.rollRateDecidps = toFixedPoint<int16_t>(imu.getRollRate(), 10);
-    fields.pitchRateDecidps = toFixedPoint<int16_t>(imu.getPitchRate(), 10);
-    fields.yawRateDecidps = toFixedPoint<int16_t>(imu.getYawRate(), 10);
-    fields.rollRateSetDecidps = toFixedPoint<int16_t>(requestedRollRate, 10);
-    fields.pitchRateSetDecidps = toFixedPoint<int16_t>(requestedPitchRate, 10);
-    fields.yawRateSetDecidps = toFixedPoint<int16_t>(requestedYaw, 10);
-    fields.rollPidOutput = toFixedPoint<int16_t>(rollOutput, 1);
-    fields.pitchPidOutput = toFixedPoint<int16_t>(pitchOutput, 1);
-    fields.yawPidOutput = toFixedPoint<int16_t>(yawOutput, 1);
-    fields.altitudeCm = toFixedPoint<int32_t>(baro.getAltitude(0), 100);
-    telem.send(fields);
+    TelemetryValues values;
+    values.uptime = millis() / 1000.0;
+    values.armed = armed;
+    values.throttle = receiver.getThrottle();
+    values.roll = imu.getRollAngle();
+    values.pitch = imu.getPitchAngle();
+    values.rollRate = imu.getRollRate();
+    values.pitchRate = imu.getPitchRate();
+    values.yawRate = imu.getYawRate();
+    values.rollSet = requestedRollRate;
+    values.pitchSet = requestedPitchRate;
+    values.yawSet = requestedYaw;
+    values.rollOut = rollOutput;
+    values.pitchOut = pitchOutput;
+    values.yawOut = yawOutput;
+    values.alt = baro.getAltitude(0);
+    telem.send(values);
 }
 
 void FlightController::updateFaults() {}

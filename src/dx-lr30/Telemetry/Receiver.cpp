@@ -25,7 +25,8 @@ void setup() {
         while (true) {
         }
     }
-    Serial.println("LoRa receiver ready");
+    Serial.print("LoRa receiver ready, telemetry schema ");
+    Serial.println(TELEMETRY_SCHEMA_ID);
 }
 
 void loop() {
@@ -44,6 +45,14 @@ void loop() {
     if (state != RADIOLIB_ERR_NONE) {
         Serial.print("Receive failed, code ");
         Serial.println(state);
+        return;
+    }
+    if (length > 0 && packet.schema != TELEMETRY_SCHEMA_ID) {
+        Serial.print("Dropped packet: telemetry schema ");
+        Serial.print(packet.schema);
+        Serial.print(", expected ");
+        Serial.print(TELEMETRY_SCHEMA_ID);
+        Serial.println(". Reflash the sender and receiver from the same code");
         return;
     }
     if (length != sizeof(packet)) {

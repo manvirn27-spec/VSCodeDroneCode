@@ -9,14 +9,15 @@ bool TelemComms::isDue(){
     return millis() - lastSendMs >= SEND_INTERVAL_MS;
 }
 
-void TelemComms::send(const TelemetryFields& fields){
+void TelemComms::send(const TelemetryValues& values){
     lastSendMs = millis();
 
-    char line[TELEMETRY_LINE_MAX + 1];
-    size_t length = formatTelemetryLine(line, sizeof(line) - 1, fields);
+    char line[TELEMETRY_LINE_MAX];
+    size_t length = formatTelemetryLine(line, sizeof(line), values);
     if (length == 0) {
         return;
     }
+    // Replaces the terminating null, so the line is at most TELEMETRY_LINE_MAX bytes.
     line[length++] = '\n';
     // Does not stall the control loop: the line fits in the 128-byte UART FIFO,
     // and the previous one drained long ago (~10 ms per line at BAUD).

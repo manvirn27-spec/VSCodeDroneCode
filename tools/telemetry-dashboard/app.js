@@ -2,11 +2,15 @@
 
 const BAUD_RATE = 115200;
 // One packet line from printTelemetry() in LoRaLink.h plus the receiver's link stats:
-// "seq=12 t=3.4s armed=1 thr=1500us roll=1.2 ... alt=1.23m | RSSI=-50.0dBm SNR=9.5dB lost=0"
-// Labels are read from the line, so new TELEMETRY_FIELDS show up without changes here.
+// "seq=12 uptime=3.4s armed=1 throttle=1500us roll=1.2 ... alt=1.23m | RSSI=-50.0dBm SNR=9.5dB lost=0"
+// Names are read from the line, so new TELEMETRY_FIELDS are listed, recorded and
+// charted without changes here. Missing values are printed as "nan" with no unit.
 const FIELD_PATTERN = /([A-Za-z]\w*)=(-?\d+(?:\.\d+)?|nan|inf|ovf)([^\s|]*)/g;
 // Roll and pitch are printed without a unit.
 const UNIT_OVERRIDES = { roll: '°', pitch: '°' };
+// Fields shown elsewhere that would make poor charts.
+const AUTO_CHART_EXCLUDE = new Set(['seq', 'uptime', 'armed', 'lost']);
+const AUTO_CHART_COLORS = ['#4cc9f0', '#f72585', '#b5e48c', '#f8961e', '#90e0ef', '#c77dff', '#ffd166'];
 
 const STALE_MS = 1000;
 // Packets arrive every few tens of ms; a longer silence breaks the chart line.
@@ -131,10 +135,16 @@ function handleLine(line) {
   }
 
   const time = performance.now();
-  for (const key of Object.keys(packet.fields)) {
+  for (const [key, value] of Object.entries(packet.fields)) {
     if (!(key in state.units)) {
       state.fieldOrder.push(key);
+    }
+    if (!state.units[key]) {
       state.units[key] = UNIT_OVERRIDES[key] ?? packet.units[key];
+    }
+    // Waits for a real value, which carries the unit and decimals.
+    if (!chartedKeys.has(key) && !AUTO_CHART_EXCLUDE.has(key) && Number.isFinite(value)) {
+      addAutoChart(key, packet.raw[key]);
     }
   }
 
@@ -333,9 +343,9 @@ function startDemo() {
 
     handleLine([
       `seq=${sim.seq}`,
-      `t=${t.toFixed(1)}s`,
+      `uptime=${t.toFixed(1)}s`,
       `armed=${armed}`,
-      `thr=${Math.round(throttle)}us`,
+      `throttle=${Math.round(throttle)}us`,
       `roll=${sim.roll.toFixed(1)}`,
       `pitch=${sim.pitch.toFixed(1)}`,
       `rollRate=${sim.rollRate.toFixed(1)}dps`,
@@ -786,7 +796,39 @@ function drawAttitude(canvas, roll, pitch, message) {
 const charts = Object.entries(CHARTS).map(
   ([name, config]) => new TimeChart(document.querySelector(`[data-chart="${name}"]`), config),
 );
+const chartedKeys = new Set(Object.values(CHARTS).flatMap((config) => config.series.map((series) => series.key)));
 const fieldRows = new Map();
+
+// Charts a field that no chart in CHARTS shows, in a card before the fields table.
+function addAutoChart(key, rawValue) {
+  const decimals = rawValue.split('.')[1]?.length ?? 0;
+  const color = AUTO_CHART_COLORS[(charts.length - Object.keys(CHARTS).length) % AUTO_CHART_COLORS.length];
+
+  const card = document.createElement('div');
+  card.className = 'card chart span-4';
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  const title = document.createElement('h2');
+  title.textContent = key;
+  head.append(title);
+  if (state.units[key]) {
+    const unit = document.createElement('span');
+    unit.className = 'unit';
+    unit.textContent = state.units[key];
+    head.append(unit);
+  }
+  const legend = document.createElement('div');
+  legend.className = 'legend';
+  head.append(legend);
+  card.append(head, document.createElement('canvas'));
+  $('fieldsCard').before(card);
+
+  chartedKeys.add(key);
+  charts.push(new TimeChart(card, {
+    series: [{ key, label: key, color, decimals }],
+    minSpan: 10 ** -decimals * 10,
+  }));
+}
 
 function setText(id, text) {
   const element = $(id);
@@ -847,11 +889,11 @@ function updateStats() {
   armedCard.classList.toggle('armed', hasArmed && fields.armed !== 0);
   armedCard.classList.toggle('disarmed', hasArmed && fields.armed === 0);
   setText('armedValue', hasArmed ? (fields.armed ? 'ARMED' : 'DISARMED') : '—');
-  setText('uptimeValue', formatUptime(fields.t));
+  setText('uptimeValue', formatUptime(fields.uptime));
 
-  setText('throttleValue', formatValue(fields.thr, 0));
-  const throttle = Number.isFinite(fields.thr)
-    ? (fields.thr - THROTTLE_MIN_US) / (THROTTLE_MAX_US - THROTTLE_MIN_US)
+  setText('throttleValue', formatValue(fields.throttle, 0));
+  const throttle = Number.isFinite(fields.throttle)
+    ? (fields.throttle - THROTTLE_MIN_US) / (THROTTLE_MAX_US - THROTTLE_MIN_US)
     : 0;
   $('throttleMask').style.width = `${(1 - Math.max(0, Math.min(1, throttle))) * 100}%`;
 
@@ -897,15 +939,18 @@ function updateFieldsTable() {
       value.className = 'field-value';
       const unit = row.insertCell();
       unit.className = 'field-unit';
-      unit.textContent = state.units[key];
-      fieldRows.set(key, value);
+      fieldRows.set(key, { value, unit });
     }
   }
   const raw = state.latest?.raw ?? {};
-  for (const [key, cell] of fieldRows) {
+  for (const [key, cells] of fieldRows) {
     const text = raw[key] ?? '—';
-    if (cell.textContent !== text) {
-      cell.textContent = text;
+    if (cells.value.textContent !== text) {
+      cells.value.textContent = text;
+    }
+    // A field first seen as nan has no unit until a real value arrives.
+    if (cells.unit.textContent !== state.units[key]) {
+      cells.unit.textContent = state.units[key];
     }
   }
   setText('rawLine', state.latest?.line ?? 'No packets yet');
