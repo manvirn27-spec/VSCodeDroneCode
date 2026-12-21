@@ -39,6 +39,10 @@ class Autonomy{
         double gpsLongitude = 0.0;
         double currentYaw = 0.0;
 
+        double homeAltitude = 0.0;
+        double homeLatitude = 0.0;
+        double homeLongitude = 0.0;
+
         float hoverThrottle = 1500.0f; // placeholder value
 
         double altitudeError = 0.0;

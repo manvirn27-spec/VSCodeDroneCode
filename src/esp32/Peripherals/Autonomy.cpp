@@ -33,14 +33,27 @@ void Autonomy::executeAutonomy(
     updateFaults();
     updateTelemetry();
 
-    altitudeError = targetAltitude - baroAltitude;
-    latitudeError = targetLatitude - gpsLatitude;
-    longitudeError = targetLongitude - gpsLongitude;
+    //this math wont work yet
+    altitudeError = targetAltitude - (baroAltitude - homeAltitude);
+    if(gps.locationValid()){
+        latitudeError = targetLatitude - gpsLatitude;
+        longitudeError = targetLongitude - gpsLongitude;
+        pitchOut = constrain((float)latitudePID.exePID(latitudeError, dt), -10.0f, 10.0f);
+        rollOut = constrain((float)longitudePID.exePID(longitudeError, dt), -10.0f, 10.0f);
+    
+    } else {
+        latitudeError = 0.0;
+        longitudeError = 0.0;
+        pitchOut = 0.0f;
+        rollOut = 0.0f;
+        latitudePID.resetPID();
+        longitudePID.resetPID();
+    }
     yawError = targetYaw - currentYaw;
+    if (yawError > 180.0)  yawError -= 360.0;
+    if (yawError <= -180.0) yawError += 360.0;
 
     throttleOut = constrain(hoverThrottle + (float)altitudePID.exePID(altitudeError, dt), 1000.0f, 1700.0f); //TODO: placeholder values!!
-    pitchOut = constrain((float)latitudePID.exePID(latitudeError, dt), -10.0f, 10.0f);
-    rollOut = constrain((float)longitudePID.exePID(longitudeError, dt), -10.0f, 10.0f);
     yawOut = constrain((float)yawPID.exePID(yawError, dt), -10.0f, 10.0f);
 }
 
@@ -49,8 +62,10 @@ void Autonomy::update(GPS &gps, Barometer &baro) {
     gps.update();
     baroPressure = baro.getPressure();
     baroAltitude = baro.getAltitude(baroPressure);
-    gpsLatitude = gps.locationLat();
-    gpsLongitude = gps.locationLong(); 
+    if (gps.locationValid()){
+        gpsLatitude = gps.locationLat();
+        gpsLongitude = gps.locationLong();
+    }
 }
 
 float Autonomy::getResultingThrottle(){
@@ -69,7 +84,15 @@ float Autonomy::getResultingYaw(){
     return yawOut;
 }
 
-void Autonomy::updateHomePos(GPS &gps, Barometer &baro) {}
+void Autonomy::updateHomePos(GPS &gps, Barometer &baro) {
+    baro.update();
+    gps.update();
+    homeAltitude = baro.getAltitude(baro.getPressure());
+    if (gps.locationValid()){
+        homeLatitude = gps.locationLat();
+        homeLongitude = gps.locationLong(); 
+    }
+}
 void Autonomy::updateTargetPos() {}
 void Autonomy::updateFaults() {}
 void Autonomy::updateTelemetry() {}

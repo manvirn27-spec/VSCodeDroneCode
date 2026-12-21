@@ -28,7 +28,7 @@ void setup(){
   leds.begin();
   leds.indicateStartup();
 
-  //autonomy.begin(GPS &gps, Barometer &baro);
+  //autonomy.begin(gps, baro);
 
   delay(3000);
 }
