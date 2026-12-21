@@ -7,12 +7,14 @@
 #include "Peripherals/Receiver.h"
 #include "Control System/MotorMixer.h"
 #include "Control System/FlightController.h" //Ultimately only include file
+//#include "Peripherals/Autonomy.h"
 
 IMU imu{0.501};
 Barometer baro;
 Receiver receiver;
 FlightController fc;
 LED leds;
+//Autonomy autonomy;
 
 
 void setup(){
@@ -25,6 +27,8 @@ void setup(){
 
   leds.begin();
   leds.indicateStartup();
+
+  //autonomy.begin(GPS &gps, Barometer &baro);
 
   delay(3000);
 }

@@ -46,7 +46,6 @@ void IMU::calibrateIMU(){
 
 }
 
-
 double IMU::getRollRate(){
   return rollRate;
 }
