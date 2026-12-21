@@ -32,7 +32,7 @@ void GPS::initCompass(){
 int8_t GPS::begin() {
   if (!Wire1.begin(I2C_SDA, I2C_SCL)) {
     Serial.println("Failed to initialize Wire1");
-    return 1;
+    return 4;
   }
   Wire1.setTimeOut(20);
   Wire1.setClock(100000);
@@ -42,7 +42,7 @@ int8_t GPS::begin() {
   uint8_t err = Wire1.endTransmission();
   if (err != 0) {
     Serial.printf("Compass not found at 0x%02X (err=%u)\n", QMC5883P_ADDR, err);
-    return 2;
+    return 5;
   }
 
   initCompass();
@@ -68,7 +68,7 @@ int8_t GPS::readCompass(int16_t &x, int16_t &y, int16_t &z){
     Wire1.requestFrom(QMC5883P_ADDR, 1);
 
     if(Wire1.available()) status = Wire1.read();
-    if(status == 0) return -1;
+    if(status == 0) return 6;
 
 
     Wire1.beginTransmission(QMC5883P_ADDR);
@@ -94,7 +94,7 @@ int8_t GPS::readCompass(int16_t &x, int16_t &y, int16_t &z){
   } else {
    //Serial.println("WARNING: Not enough bytes received from compass");
    x = y = z = 0;
-   return 1;
+   return 7;
  }
  return 0;
 }

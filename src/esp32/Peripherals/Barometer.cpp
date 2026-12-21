@@ -9,7 +9,7 @@ int8_t Barometer::begin(){ //ensure not called in flight
     Wire.begin(8, 9);
     if (!lps.begin_I2C(0x5C,&Wire)){
         Serial.println("Failed to find LPS25 chip");
-        return 1;
+        return 2;
     }
 
     lps.setDataRate(LPS25_RATE_25_HZ);
@@ -38,7 +38,7 @@ int8_t Barometer::update(){
     }
 
     if(numFail/numSuccess > 0.5){
-        return -1;
+        return 3;
     }
     return 0;
     //Debug print

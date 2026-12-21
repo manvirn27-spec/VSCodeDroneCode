@@ -25,6 +25,18 @@ int8_t gpsErrorCode;
 int8_t imuErrorCode;
 int8_t baroErrorCode;
 
+void indicateErrors(){
+  if(imuErrorCode != 0)
+  overallErrorCode = imuErrorCode;
+  else if(baroErrorCode != 0)
+  overallErrorCode = baroErrorCode;
+  else if(gpsErrorCode != 0)
+    overallErrorCode = gpsErrorCode;
+  else
+    overallErrorCode = 0;
+
+  leds.indicateFaults(overallErrorCode);
+}
 
 void setup(){
   Serial.begin(115200);
@@ -44,11 +56,14 @@ void setup(){
 void loop(){
   imu.update();
   receiver.update();
+  fc.executeRate(imu, receiver, leds);
+
   //gps/compass safe gaurd to prevent blocking
   if(gpsErrorCode == 0){
     gps.readCompass(compassX, compassY, compassZ);
     gps.update();
   }
-  
-  fc.executeRate(imu, receiver, leds);
+
+  indicateErrors();
 }
+
