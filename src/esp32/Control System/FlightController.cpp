@@ -97,10 +97,6 @@ void FlightController::executeAngle()
 */
 void FlightController::executeRate(IMU &imu, Receiver &receiver, LED &leds)
 {
-    leds.indicateBattery(11.9);
-    leds.indicateFaults(2);
-    leds.indicateGPS(0);
-
     updateArmState(receiver);
     // Serial.println(armed);
 

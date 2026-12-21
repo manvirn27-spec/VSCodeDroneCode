@@ -28,10 +28,12 @@ class GPS{
     TinyGPSPlus tinyGps;
     HardwareSerial GPSSerial;
 
+    uint32_t lastReadTime = millis();
+
     static constexpr int RXPin = 3, TXPin = 2;
     static constexpr uint32_t GPSBaud = 9600;
-    static constexpr int I2C_SDA = 6;
-    static constexpr int I2C_SCL = 7;
+    static constexpr int I2C_SDA = 7;
+    static constexpr int I2C_SCL = 6;
     static constexpr int QMC5883P_ADDR = 0x2C;
 
     const float MEGAOFFSET = 47; //degrees compass

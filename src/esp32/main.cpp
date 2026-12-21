@@ -20,6 +20,8 @@ int16_t compassX;
 int16_t compassY;
 int16_t compassZ;
 
+int16_t gpsErrorCode;
+
 
 void setup(){
   Serial.begin(115200);
@@ -28,19 +30,23 @@ void setup(){
   imu.begin();
   baro.begin();
   receiver.begin();
-  gps.begin();
+  gpsErrorCode = gps.begin();
 
   leds.begin();
   leds.indicateStartup();
-
+  Serial.println(gpsErrorCode);
   delay(3000);
 }
 
 void loop(){
   imu.update();
   receiver.update();
-  gps.readCompass(compassX, compassY, compassZ);
-  gps.update();
+  if(gpsErrorCode == 0){
+    gps.readCompass(compassX, compassY, compassZ);
+    gps.update();
+  } else{
+    leds.indicateFaults(gpsErrorCode);
+  }
 
   fc.executeRate(imu, receiver, leds);
 }
