@@ -9,8 +9,8 @@
 
 class Barometer{
     public:
-        void update();
-        void begin(); //ENSURE NOT CALLED IN FLIGHT. uses delay()
+        int8_t update();
+        int8_t begin(); //ENSURE NOT CALLED IN FLIGHT. uses delay()
 
         float getAltitude(float pressure); //Units: Feet, relative to start
         float getPressure(); //Units: inHg
@@ -26,8 +26,8 @@ class Barometer{
 
 
         //test variables
-        uint16_t numSuccess = 0;
-        uint16_t numFail = 0;
+        float numSuccess = 0;
+        float numFail = 0;
         uint32_t lastTime = 0;
 
 };

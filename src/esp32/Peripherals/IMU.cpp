@@ -5,17 +5,19 @@ IMU::IMU(double alphaGyro){
   this->alphaGyro = alphaGyro;
 }
 
-void IMU::begin(){
+int8_t IMU::begin(){
   Wire.begin(8, 9);
   Wire.setClock(400000);
 
   if (!imu.begin_I2C(0x6B, &Wire)) {
      Serial.println("Failed to find LSM6DSOX chip");
+     return 1;
   }
   imu.setAccelRange(LSM6DS_ACCEL_RANGE_16_G);
   imu.setGyroRange(LSM6DS_GYRO_RANGE_2000_DPS );
   imu.setAccelDataRate(LSM6DS_RATE_833_HZ);
   imu.setGyroDataRate(LSM6DS_RATE_833_HZ);
+  return 0;
 }
 
 

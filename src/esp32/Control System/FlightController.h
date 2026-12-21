@@ -34,10 +34,7 @@ public:
 private:
   static const int ARM_SWITCH_THRESHOLD = 0; 
   static const int ARM_THROTTLE_MAX = 1050;
-  static const int ARM_SWITCH_THRESHOLD = 0; 
-  static const int ARM_THROTTLE_MAX = 1050;
   long timeCalibrated = -1;
-  void updateArmState(Receiver &receiver);
   void updateArmState(Receiver &receiver);
   void arm();
   int disarm();

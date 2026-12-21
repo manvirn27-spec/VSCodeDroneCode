@@ -20,7 +20,10 @@ int16_t compassX;
 int16_t compassY;
 int16_t compassZ;
 
-int16_t gpsErrorCode;
+int8_t overallErrorCode;
+int8_t gpsErrorCode;
+int8_t imuErrorCode;
+int8_t baroErrorCode;
 
 
 void setup(){
@@ -41,12 +44,11 @@ void setup(){
 void loop(){
   imu.update();
   receiver.update();
+  //gps/compass safe gaurd to prevent blocking
   if(gpsErrorCode == 0){
     gps.readCompass(compassX, compassY, compassZ);
     gps.update();
-  } else{
-    leds.indicateFaults(gpsErrorCode);
   }
-
+  
   fc.executeRate(imu, receiver, leds);
 }

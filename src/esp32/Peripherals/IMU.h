@@ -12,7 +12,7 @@ class IMU{
   public:
     IMU(double alpha);
     void update();
-    void begin();
+    int8_t begin();
     void calibrateIMU();
 
     double getRollRate();
