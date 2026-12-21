@@ -34,16 +34,20 @@ public:
 private:
   static const int ARM_SWITCH_THRESHOLD = 0; 
   static const int ARM_THROTTLE_MAX = 1050;
+  static const int ARM_SWITCH_THRESHOLD = 0; 
+  static const int ARM_THROTTLE_MAX = 1050;
   long timeCalibrated = -1;
+  void updateArmState(Receiver &receiver);
   void updateArmState(Receiver &receiver);
   void arm();
   int disarm();
-
   //BROKEN:
   //void logData(float dt, float errorRoll, float errorPitch, float errorYaw,
   //             float rollRate, float pitchRate, float yawRate);
 
 private:
+
+
   void updateFaults();
 
   int faultNumber = 0;

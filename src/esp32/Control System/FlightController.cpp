@@ -101,10 +101,6 @@ void FlightController::executeAngle()
 */
 void FlightController::executeRate(IMU &imu, Receiver &receiver, LED &leds)
 {
-    leds.indicateBattery(11.9);
-    leds.indicateFaults(2);
-    leds.indicateGPS(0);
-
     updateArmState(receiver);
     // Serial.println(armed);
 
@@ -120,11 +116,10 @@ void FlightController::executeRate(IMU &imu, Receiver &receiver, LED &leds)
     this->requestedYaw = receiver.getYaw();
     this->requestedThrottle = receiver.getThrottle();
 
-    requestedRollRate = requestedRollAngle * 3;   // 6 to make 300 dps
-    requestedPitchRate = requestedPitchAngle * 3; // 6 to make 300dps
+    float requestedRollRate = requestedRollAngle * 3;   // 6 to make 300 dps
+    float requestedPitchRate = requestedPitchAngle * 3; // 6 to make 300dps
 
-    if (requestedThrottle < 1000)
-    {
+    if(requestedThrottle < 1000){
         pitchRatePID.resetPID();
         rollRatePID.resetPID();
         yawRatePID.resetPID();
